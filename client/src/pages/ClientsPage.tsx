@@ -4,9 +4,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { clientsApi } from '../api/clients';
 import { useDebounce } from '../hooks/useDebounce';
 import { StatusBadge } from '../components/StatusBadge';
-import { Button } from '../components/ui/Button';
+import { Button, buttonStyles } from '../components/ui/Button';
 import { ErrorAlert } from '../components/ui/Alert';
-import { Spinner } from '../components/ui/Spinner';
+import { PageSpinner, Spinner } from '../components/ui/Spinner';
 import { inputClass } from '../components/ui/Field';
 import type { Client, ClientStatus } from '../types';
 
@@ -49,7 +49,11 @@ export function ClientsPage() {
 
   const deleteClient = useMutation({
     mutationFn: clientsApi.remove,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clients'] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['clients'] }),
+        queryClient.invalidateQueries({ queryKey: ['stats'] }),
+      ]),
   });
 
   function handleDelete(client: Client) {
@@ -66,11 +70,11 @@ export function ClientsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Clients</h1>
-          {data && <p className="text-sm text-slate-500">{data.meta.total} total</p>}
+          {data && <p className="text-sm text-fg-subtle">{data.meta.total} total</p>}
         </div>
         <Link
           to="/clients/new"
-          className="inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
+          className={buttonStyles('primary')}
         >
           Add client
         </Link>
@@ -97,7 +101,7 @@ export function ClientsPage() {
           <option value="INACTIVE">Inactive</option>
         </select>
         {clientsQuery.isFetching && !clientsQuery.isLoading && (
-          <span className="self-center text-indigo-600">
+          <span className="self-center text-accent">
             <Spinner className="h-4 w-4" />
           </span>
         )}
@@ -106,23 +110,21 @@ export function ClientsPage() {
       {deleteClient.error && <ErrorAlert>Could not delete client: {deleteClient.error.message}</ErrorAlert>}
 
       {clientsQuery.isLoading ? (
-        <div className="flex justify-center py-16 text-indigo-600">
-          <Spinner className="h-8 w-8" />
-        </div>
+        <PageSpinner />
       ) : clientsQuery.isError ? (
         <ErrorAlert onRetry={() => clientsQuery.refetch()}>{clientsQuery.error.message}</ErrorAlert>
       ) : data && data.items.length === 0 ? (
-        <div className="rounded-xl bg-white py-16 text-center ring-1 ring-slate-200">
+        <div className="rounded-xl bg-surface py-16 text-center ring-1 ring-line">
           <p className="font-medium">{hasFilters ? 'No clients match your filters' : 'No clients yet'}</p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-fg-subtle">
             {hasFilters ? 'Try a different search or status.' : 'Add your first client to get started.'}
           </p>
         </div>
       ) : data ? (
         <>
-          <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="overflow-x-auto rounded-xl bg-surface shadow-sm ring-1 ring-line">
+            <table className="min-w-full divide-y divide-line text-sm">
+              <thead className="bg-surface-muted text-left text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                 <tr>
                   <th className="px-4 py-3">Name</th>
                   <th className="hidden px-4 py-3 md:table-cell">Company</th>
@@ -133,26 +135,28 @@ export function ClientsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {data.items.map((client) => (
-                  <tr key={client.id} className="hover:bg-slate-50">
+                  <tr key={client.id} className="hover:bg-surface-muted">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{client.name}</p>
-                      <p className="text-slate-500">{client.email}</p>
+                      <Link to={`/clients/${client.id}`} className="font-medium hover:text-accent hover:underline">
+                        {client.name}
+                      </Link>
+                      <p className="text-fg-subtle">{client.email}</p>
                     </td>
-                    <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{client.company ?? '—'}</td>
+                    <td className="hidden px-4 py-3 text-fg-muted md:table-cell">{client.company ?? '—'}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={client.status} />
                     </td>
-                    <td className="hidden px-4 py-3 text-slate-600 lg:table-cell">{client._count?.projects ?? 0}</td>
+                    <td className="hidden px-4 py-3 text-fg-muted lg:table-cell">{client._count?.projects ?? 0}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right">
-                      <Link to={`/clients/${client.id}/edit`} className="font-medium text-indigo-600 hover:underline">
+                      <Link to={`/clients/${client.id}/edit`} className="font-medium text-accent hover:underline">
                         Edit
                       </Link>
                       <button
                         onClick={() => handleDelete(client)}
                         disabled={deleteClient.isPending && deleteClient.variables === client.id}
-                        className="ml-4 font-medium text-red-600 hover:underline disabled:opacity-50"
+                        className="ml-4 font-medium text-red-600 hover:underline dark:text-red-400 disabled:opacity-50"
                       >
                         Delete
                       </button>
@@ -164,7 +168,7 @@ export function ClientsPage() {
           </div>
 
           <div className="flex items-center justify-between text-sm">
-            <p className="text-slate-600">
+            <p className="text-fg-muted">
               Page {data.meta.page} of {data.meta.totalPages}
             </p>
             <div className="flex gap-2">

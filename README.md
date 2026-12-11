@@ -1,5 +1,7 @@
 # ClientDesk: Business Client Management Dashboard
 
+[![CI](https://github.com/Terzis1337/client-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Terzis1337/client-dashboard/actions/workflows/ci.yml)
+
 A full-stack web app for managing business clients and their projects. Built as a portfolio project to show a complete, production-style workflow: REST API, authentication, validation, error handling and a responsive React UI.
 
 > **Live demo:** [client-dashboard-bice.vercel.app](https://client-dashboard-bice.vercel.app) · Demo login: `demo@example.com` / `demo1234` (or click **Try the demo account**)
@@ -21,9 +23,9 @@ A full-stack web app for managing business clients and their projects. Built as 
 - [x] Role-based data access (admins see all clients, users see their own)
 - [x] Responsive layout (mobile and desktop)
 - [x] Dashboard with statistics, charts (Recharts) and recently added clients
-- [ ] Projects CRUD per client
-- [ ] Dark mode
-- [ ] Automated tests and CI
+- [x] Client detail page with projects CRUD (status, budget, deadline)
+- [x] Dark mode (follows the OS setting, with a toggle that's remembered)
+- [x] Automated API tests (Vitest + Supertest) and GitHub Actions CI
 
 ## Tech stack
 
@@ -44,8 +46,8 @@ client-dashboard/
 │       ├── api/            # Typed fetch wrappers for every endpoint
 │       ├── components/     # Layout and reusable UI (Button, Field, ...)
 │       ├── features/       # Feature logic: auth hooks, route guards, form schemas
-│       ├── hooks/          # Generic hooks (useDebounce)
-│       ├── lib/            # React Query client and global 401 handling
+│       ├── hooks/          # Generic hooks (useDebounce, useTheme)
+│       ├── lib/            # React Query client, global 401 handling, formatters
 │       └── pages/          # One component per route
 ├── server/                 # Express REST API
 │   ├── prisma/             # Database schema and seed script
@@ -57,6 +59,8 @@ client-dashboard/
 │       ├── schemas/        # Zod validation schemas
 │       ├── middleware/     # Auth, validation, error handling
 │       └── lib/            # Prisma client, JWT helpers
+│   └── tests/              # Vitest + Supertest API tests
+├── .github/workflows/      # CI: server typecheck + tests, client build
 └── docker-compose.yml
 ```
 
@@ -84,6 +88,15 @@ npm install
 npm run dev                 # http://localhost:5173
 ```
 
+### Running the tests
+
+```bash
+cd server
+npm test
+```
+
+The tests cover routing, authentication, validation and error handling through real HTTP requests (Supertest), plus the validation schemas. They're written so every request is answered before the database is touched, so they need no database and run the same way in CI.
+
 ### Seeded accounts
 
 | Email               | Password    | Role  |
@@ -106,23 +119,27 @@ All endpoints are under `/api`. Errors always look like `{ "message": "...", "er
 | POST   | `/clients`           | ✓    | Create a client |
 | PUT    | `/clients/:id`       | ✓    | Update a client |
 | DELETE | `/clients/:id`       | ✓    | Delete a client and its projects |
+| POST   | `/clients/:id/projects` | ✓ | Add a project to a client |
+| PUT    | `/projects/:id`      | ✓    | Update a project |
+| DELETE | `/projects/:id`      | ✓    | Delete a project |
 | GET    | `/stats/dashboard`   | ✓    | Totals, clients per month (last 12), clients by status, recent clients |
 
 ## Design decisions
 
-- **JWT in an httpOnly cookie, not localStorage.** JavaScript can't read the token, so an XSS bug can't steal it. In production the cookie uses `SameSite=None; Secure` because the frontend and API are on different domains.
+- **JWT in an httpOnly cookie, not localStorage.** JavaScript can't read the token, so an XSS bug can't steal it. In production the cookie is also `Secure`.
 - **Validation on both sides.** The frontend validates for instant feedback; the server validates again because the client can never be trusted. Server field errors are mapped back onto the form fields.
 - **Server-side pagination and search.** The API never returns the whole table, so the list stays fast as data grows. Indexes on `ownerId` and `status` support the common queries.
 - **Ownership checks return 404, not 403.** A user asking for another user's client gets "not found", so the API doesn't reveal which IDs exist.
 - **Environment variables are validated at startup.** A missing `DATABASE_URL` or weak `JWT_SECRET` stops the server immediately instead of failing later.
 - **Vercel proxies `/api` to the API.** The browser only ever talks to one origin, so the auth cookie is first-party and isn't blocked by browsers that restrict third-party cookies (e.g. Safari). The same `vercel.json` also sends unknown paths to `index.html`, so deep links like `/clients` survive a refresh.
 - **React Query for server state.** Caching, loading/error states and refetching after changes come from one place instead of hand-written `useEffect` code. A global handler logs the user out on any `401`.
+- **Dark mode through semantic colour tokens.** Components use names like `bg-surface` and `text-fg-muted` (CSS variables exposed to Tailwind) instead of raw palette colours, so dark mode is one set of values in `index.css` rather than `dark:` classes everywhere. A tiny inline script applies the theme before the first paint, so there's no white flash.
+- **Code splitting.** The dashboard (and the charting library it needs) is loaded with `React.lazy`, so the login and client pages download less JavaScript.
 
 ## Future improvements
 
-- Projects CRUD and a client detail page
-- Dark mode toggle
-- API tests (Vitest + Supertest) and a GitHub Actions workflow
+- Integration tests against a test database (e.g. a Neon branch or Docker in CI)
+- Frontend component tests (React Testing Library)
 - Rate limiting on the login endpoint
 - Admin page for managing users and roles
 - CSV export of clients

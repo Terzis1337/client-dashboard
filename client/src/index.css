@@ -1,8 +1,68 @@
 @import "tailwindcss";
 
-/* Class-based dark mode, ready for the dark mode toggle later */
+/* Class-based dark mode: <html class="dark"> */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Semantic colour tokens. Components use names like `bg-surface` or
+ * `text-fg-muted` instead of raw palette colours, so dark mode is just a
+ * different set of values here and no component needs `dark:` classes
+ * for its basic colours.
+ */
+:root {
+  --page: #f8fafc; /* slate-50 */
+  --surface: #ffffff;
+  --surface-muted: #f8fafc; /* slate-50 */
+  --line: #e2e8f0; /* slate-200 */
+  --line-strong: #cbd5e1; /* slate-300 */
+  --fg: #0f172a; /* slate-900 */
+  --fg-muted: #475569; /* slate-600 */
+  --fg-subtle: #64748b; /* slate-500 */
+  --accent: #4f46e5; /* indigo-600 */
+  --accent-soft: #eef2ff; /* indigo-50 */
+  --accent-strong: #4338ca; /* indigo-700 */
+
+  --chart-series: #4f46e5; /* indigo-600 */
+  --chart-grid: #e2e8f0;
+  --chart-cursor: #f1f5f9;
+
+  color-scheme: light;
+}
+
+.dark {
+  --page: #020617; /* slate-950 */
+  --surface: #0f172a; /* slate-900 */
+  --surface-muted: #1e293b; /* slate-800 */
+  --line: #1e293b; /* slate-800 */
+  --line-strong: #475569; /* slate-600 */
+  --fg: #f1f5f9; /* slate-100 */
+  --fg-muted: #cbd5e1; /* slate-300 */
+  --fg-subtle: #94a3b8; /* slate-400 */
+  --accent: #818cf8; /* indigo-400: readable on dark surfaces */
+  --accent-soft: rgb(99 102 241 / 0.15);
+  --accent-strong: #a5b4fc; /* indigo-300 */
+
+  --chart-series: #818cf8; /* lighter step of the same hue for dark mode */
+  --chart-grid: #1e293b;
+  --chart-cursor: #1e293b;
+
+  color-scheme: dark; /* native form controls and scrollbars follow the theme */
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
+}
+
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-page text-fg antialiased;
 }

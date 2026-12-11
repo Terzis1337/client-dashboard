@@ -7,9 +7,9 @@ import { clientsApi } from '../api/clients';
 import { ApiError } from '../api/http';
 import { clientFormSchema, emptyClientForm, type ClientFormValues } from '../features/clients/schemas';
 import { Field, inputClass } from '../components/ui/Field';
-import { Button } from '../components/ui/Button';
+import { Button, buttonStyles } from '../components/ui/Button';
 import { ErrorAlert } from '../components/ui/Alert';
-import { Spinner } from '../components/ui/Spinner';
+import { PageSpinner } from '../components/ui/Spinner';
 import type { Client } from '../types';
 
 function toFormValues(client: Client): ClientFormValues {
@@ -54,9 +54,12 @@ export function ClientFormPage() {
 
   const save = useMutation({
     mutationFn: (values: ClientFormValues) => (isEdit ? clientsApi.update(id!, values) : clientsApi.create(values)),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['clients'] });
-      navigate('/clients');
+    onSuccess: async (client) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['clients'] }),
+        queryClient.invalidateQueries({ queryKey: ['stats'] }),
+      ]);
+      navigate(`/clients/${client.id}`);
     },
     onError: (error) => {
       // Map server-side validation errors onto the matching fields
@@ -69,27 +72,25 @@ export function ClientFormPage() {
   });
 
   if (isEdit && clientQuery.isLoading) {
-    return (
-      <div className="flex justify-center py-16 text-indigo-600">
-        <Spinner className="h-8 w-8" />
-      </div>
-    );
+    return <PageSpinner />;
   }
 
   if (isEdit && clientQuery.isError) {
     return <ErrorAlert onRetry={() => clientQuery.refetch()}>{clientQuery.error.message}</ErrorAlert>;
   }
 
+  const backTo = isEdit ? `/clients/${id}` : '/clients';
+
   return (
     <div className="mx-auto max-w-2xl">
-      <Link to="/clients" className="text-sm font-medium text-indigo-600 hover:underline">
-        ← Back to clients
+      <Link to={backTo} className="text-sm font-medium text-accent hover:underline">
+        {isEdit ? '← Back to client' : '← Back to clients'}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">{isEdit ? 'Edit client' : 'New client'}</h1>
 
       <form
         onSubmit={handleSubmit((values) => save.mutate(values))}
-        className="mt-6 space-y-5 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200"
+        className="mt-6 space-y-5 rounded-xl bg-surface p-6 shadow-sm ring-1 ring-line"
         noValidate
       >
         {save.error && !(save.error instanceof ApiError && save.error.fieldErrors) && (
@@ -127,10 +128,7 @@ export function ClientFormPage() {
         </Field>
 
         <div className="flex justify-end gap-3">
-          <Link
-            to="/clients"
-            className="inline-flex rounded-lg bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
-          >
+          <Link to={backTo} className={buttonStyles('secondary')}>
             Cancel
           </Link>
           <Button type="submit" isLoading={save.isPending} disabled={isEdit && !isDirty}>

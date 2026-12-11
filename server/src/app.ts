@@ -6,6 +6,7 @@ import { env } from './config/env';
 import authRoutes from './routes/auth.routes';
 import clientRoutes from './routes/client.routes';
 import statsRoutes from './routes/stats.routes';
+import projectRoutes from './routes/project.routes';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 
 export const app = express();
@@ -24,6 +25,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/clients', clientRoutes);
+app.use('/api/projects', projectRoutes);
 app.use('/api/stats', statsRoutes);
 
 app.use(notFoundHandler);

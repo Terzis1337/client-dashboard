@@ -8,9 +8,18 @@ export function Spinner({ className = 'h-5 w-5' }: { className?: string }) {
   );
 }
 
+/** Centred spinner for a section of a page. */
+export function PageSpinner() {
+  return (
+    <div className="flex justify-center py-16 text-accent">
+      <Spinner className="h-8 w-8" />
+    </div>
+  );
+}
+
 export function FullPageSpinner() {
   return (
-    <div className="flex min-h-screen items-center justify-center text-indigo-600">
+    <div className="flex min-h-screen items-center justify-center text-accent">
       <Spinner className="h-8 w-8" />
     </div>
   );

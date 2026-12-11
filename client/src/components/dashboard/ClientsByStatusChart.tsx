@@ -23,7 +23,7 @@ export function ClientsByStatusChart({ data }: { data: DashboardStats['clientsBy
             />
             <Bar dataKey="count" fill={chartColors.series} radius={[0, 4, 4, 0]} maxBarSize={28}>
               {/* Direct labels: the exact count sits at the end of each bar */}
-              <LabelList dataKey="count" position="right" fill="#334155" fontSize={12} />
+              <LabelList dataKey="count" position="right" fill={chartColors.label} fontSize={12} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

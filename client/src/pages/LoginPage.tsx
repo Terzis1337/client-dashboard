@@ -64,9 +64,9 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-fg-muted">
         No account?{' '}
-        <Link to="/register" state={location.state} className="font-medium text-indigo-600 hover:underline">
+        <Link to="/register" state={location.state} className="font-medium text-accent hover:underline">
           Create one
         </Link>
       </p>
