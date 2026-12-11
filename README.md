@@ -18,7 +18,7 @@ A full-stack web app for managing business clients and their projects. Built as 
 - [x] Loading, empty and error states
 - [x] Role-based data access (admins see all clients, users see their own)
 - [x] Responsive layout (mobile and desktop)
-- [ ] Dashboard statistics and charts
+- [x] Dashboard with statistics, charts (Recharts) and recently added clients
 - [ ] Projects CRUD per client
 - [ ] Dark mode
 - [ ] Automated tests and CI
@@ -27,7 +27,7 @@ A full-stack web app for managing business clients and their projects. Built as 
 
 | Layer    | Technology |
 | -------- | ---------- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form, Zod |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form, Zod, Recharts |
 | Backend  | Node.js, Express 5, TypeScript, Zod, JSON Web Tokens, bcrypt |
 | Database | PostgreSQL with Prisma ORM |
 | Tooling  | Docker Compose (local database) |
@@ -103,6 +103,7 @@ All endpoints are under `/api`. Errors always look like `{ "message": "...", "er
 | POST   | `/clients`           | ✓    | Create a client |
 | PUT    | `/clients/:id`       | ✓    | Update a client |
 | DELETE | `/clients/:id`       | ✓    | Delete a client and its projects |
+| GET    | `/stats/dashboard`   | ✓    | Totals, clients per month (last 12), clients by status, recent clients |
 
 ## Design decisions
 
@@ -115,7 +116,6 @@ All endpoints are under `/api`. Errors always look like `{ "message": "...", "er
 
 ## Future improvements
 
-- Dashboard with statistics and charts (Recharts)
 - Projects CRUD and a client detail page
 - Dark mode toggle
 - API tests (Vitest + Supertest) and a GitHub Actions workflow
