@@ -8,8 +8,11 @@ A full-stack web app for managing business clients and their projects. Built as 
 >
 > The API runs on Render's free tier, so the first request after a period of inactivity can take 30–50 seconds while the server wakes up.
 
-<!-- Add screenshots here once the UI is finished -->
-<!-- ![Clients list](docs/screenshots/clients.png) -->
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Clients list | Client detail with projects | Dark mode |
+| --- | --- | --- |
+| ![Clients list](docs/screenshots/clients.png) | ![Client detail](docs/screenshots/client-detail.png) | ![Dashboard in dark mode](docs/screenshots/dashboard-dark.png) |
 
 ## Features
 
