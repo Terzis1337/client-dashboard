@@ -2,7 +2,9 @@
 
 A full-stack web app for managing business clients and their projects. Built as a portfolio project to show a complete, production-style workflow: REST API, authentication, validation, error handling and a responsive React UI.
 
-> **Live demo:** _coming soon_ · Demo login: `demo@example.com` / `demo1234` (or click **Try the demo account**)
+> **Live demo:** [client-dashboard-bice.vercel.app](https://client-dashboard-bice.vercel.app) · Demo login: `demo@example.com` / `demo1234` (or click **Try the demo account**)
+>
+> The API runs on Render's free tier, so the first request after a period of inactivity can take 30–50 seconds while the server wakes up.
 
 <!-- Add screenshots here once the UI is finished -->
 <!-- ![Clients list](docs/screenshots/clients.png) -->
@@ -31,6 +33,7 @@ A full-stack web app for managing business clients and their projects. Built as 
 | Backend  | Node.js, Express 5, TypeScript, Zod, JSON Web Tokens, bcrypt |
 | Database | PostgreSQL with Prisma ORM |
 | Tooling  | Docker Compose (local database) |
+| Hosting  | Vercel (frontend), Render (API), Neon (PostgreSQL) |
 
 ## Architecture
 
@@ -112,6 +115,7 @@ All endpoints are under `/api`. Errors always look like `{ "message": "...", "er
 - **Server-side pagination and search.** The API never returns the whole table, so the list stays fast as data grows. Indexes on `ownerId` and `status` support the common queries.
 - **Ownership checks return 404, not 403.** A user asking for another user's client gets "not found", so the API doesn't reveal which IDs exist.
 - **Environment variables are validated at startup.** A missing `DATABASE_URL` or weak `JWT_SECRET` stops the server immediately instead of failing later.
+- **Vercel proxies `/api` to the API.** The browser only ever talks to one origin, so the auth cookie is first-party and isn't blocked by browsers that restrict third-party cookies (e.g. Safari). The same `vercel.json` also sends unknown paths to `index.html`, so deep links like `/clients` survive a refresh.
 - **React Query for server state.** Caching, loading/error states and refetching after changes come from one place instead of hand-written `useEffect` code. A global handler logs the user out on any `401`.
 
 ## Future improvements
