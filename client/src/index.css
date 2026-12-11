@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Class-based dark mode, ready for the dark mode toggle later */
+@custom-variant dark (&:where(.dark, .dark *));
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
